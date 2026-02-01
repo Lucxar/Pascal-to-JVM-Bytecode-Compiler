@@ -1,6 +1,6 @@
-# Compilerbau Freischuss Phase 2 
+# Compilerbau Freischuss Phase 2
 
-## Phase 2 - Luca Wiegand - 3210431
+Freischuss Phase 2 - Luca Wiegand - 3210431
 
 ---
 
@@ -8,6 +8,7 @@
 
 * Java (JDK 21)
 * ANTLR 4.13.2
+* Jasmin Assembler 2.4
 *  Gradle (Kotlin DSL)
 
 ## Befehle
@@ -33,12 +34,23 @@ Die Ausführung erfolgt über Gradle mit der Übergabe der Quelldatei und ist an
 ./gradlew run --args="-compile <Filename.pas>"
 ```
 
-#### Alternativ 
-Alternativ ueber Java nach dem Build.
-Erfordert einen korrekt gesetzten Classpath (inkl. ANTLR-Runtime):
-
+### Liveness-Analyse
 ```bash
-java -cp "build/classes/java/main:build/resources/main:antlr-4.13.2-complete.jar" com.wiegand.luca.StupsCompiler -compile <Filename.pas>
+./gradlew run --args="-liveness <Filename.pas>"
 ```
 
+### Constant Propagation
+```bash
+./gradlew run --args="-constants <Filename.pas>"
+```
+
+## Alternativ (manuelle Ausfuehrung)
+
+```bash
+# Windows
+java -cp "build/classes/java/main;libs/*" com.wiegand.luca.StupsCompiler -compile <Filename.pas>
+
+# Linux/Mac
+java -cp "build/classes/java/main:libs/*" com.wiegand.luca.StupsCompiler -compile <Filename.pas>
+```
 
