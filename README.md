@@ -1,6 +1,6 @@
-# Compilerbau Freischuss Phase 2
+# Compilerbau Phase 2
 
-Freischuss Phase 2 - Luca Wiegand - 3210431
+Phase 2 - Luca Wiegand - 3210431
 
 ---
 
