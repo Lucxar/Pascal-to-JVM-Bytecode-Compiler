@@ -1,78 +1,45 @@
-# Pascal to Jasmin Compiler (STuPS / CoBa2025)
+# Pascal to JVM-Bytecode Compiler
 
-Ein Compiler, der Pascal-Quellcode in JVM-Bytecode uebersetzt. Der Compiler nutzt ANTLR 4 als Parser-Generator und erzeugt Jasmin-Assembler-Code, der anschliessend zu ausfuehrbaren Java-`.class`-Dateien assembliert wird.
+Ein vollstaendiger Compiler, der Pascal-Quellcode ueber mehrere Stufen in ausfuehrbaren JVM-Bytecode uebersetzt.
 
-## Features
+## Was macht dieses Projekt?
 
-- **Pascal-Compiler**: Uebersetzt Pascal-Programme in JVM-Bytecode
-- **Typueberpruefung**: Semantische Analyse mit detaillierten Fehlermeldungen
-- **Unterstuetzte Datentypen**: `integer`, `double`, `string`, `boolean`
-- **Funktionen & Prozeduren**: Inklusive Rekursion und lokale Variablen
-- **Kontrollstrukturen**: `if/then/else`, `while/do`, `begin/end`-Bloecke
-- **Liveness-Analyse**: Datenflussanalyse zur Bestimmung der minimalen Registeranzahl
-- **Konstantenpropagation**: Optimierungsanalyse fuer konstante Ausdruecke
+Der Compiler durchlaeuft die klassischen Phasen eines Compilerbaus:
 
-## Voraussetzungen
+1. **Lexing & Parsing** — Eine ANTLR-4-Grammatik (`Pascal.g4`) zerlegt den Pascal-Quellcode in einen Parse Tree
+2. **Semantische Analyse** — Ein `TypeCheckVisitor` prueft Typen, Scopes und Korrektheit des Programms
+3. **Codeerzeugung** — Ein `CodeGenVisitor` traversiert den AST und erzeugt Jasmin-Assembler (ein textuelles Format fuer JVM-Bytecode)
+4. **Assemblierung** — Der Jasmin-Assembler uebersetzt den erzeugten Code in `.class`-Dateien, die direkt auf der JVM ausfuehrbar sind
 
-- **Java JDK 8** oder hoeher
-- Kein weiteres Setup noetig — Gradle Wrapper und Jasmin-Assembler sind im Repository enthalten
-
-## Projekt bauen
-
-```bash
-# Linux / macOS
-./gradlew build
-
-# Windows
-gradlew.bat build
+```
+                                        Compiler
+ ┌─────────────┐    ┌──────────────────────────────────────────────┐    ┌────────────┐
+ │             │    │                                              │    │            │
+ │ Pascal      │───>│  ANTLR 4    Semantische   Code-    Jasmin   │───>│  JVM       │
+ │ Quellcode   │    │  Parser  -> Analyse     -> erzeugung -> Asm │    │  Bytecode  │
+ │ (.pas)      │    │                                              │    │  (.class)  │
+ │             │    │                                              │    │            │
+ └─────────────┘    └──────────────────────────────────────────────┘    └────────────┘
 ```
 
-## Verwendung
+Darueber hinaus implementiert der Compiler zwei Analyseverfahren aus dem Bereich der Compiler-Optimierung:
 
-### Pascal-Programm kompilieren und ausfuehren
+- **Liveness-Analyse** — Datenflussanalyse auf einem Kontrollflussgraphen (CFG), die ermittelt, wie viele Register ein Programm minimal benoetigt
+- **Konstantenpropagation** — Statische Analyse, die erkennt, welche Variablen zur Compile-Zeit konstante Werte tragen
 
-```bash
-# Kompilieren (erzeugt .j und .class Dateien im output/ Verzeichnis)
-./gradlew run --args="-compile MeinProgramm.pas"
+### Unterstuetzte Sprachfeatures
 
-# Erzeugten Bytecode ausfuehren
-java -cp output/classes MeinProgramm
-```
+| Kategorie | Elemente |
+|---|---|
+| **Datentypen** | `integer`, `double`, `string`, `boolean` |
+| **Arithmetik** | `+`, `-`, `*`, `/`, `mod` |
+| **Vergleich** | `=`, `<>`, `<`, `>`, `<=`, `>=` |
+| **Logik** | `and`, `or`, `not` |
+| **Kontrollfluss** | `if/then/else`, `while/do`, `begin/end` |
+| **Funktionen & Prozeduren** | Parameter, Rekursion, lokale & globale Variablen |
+| **Ausgabe** | `writeln(ausdruck)` |
 
-### Liveness-Analyse ausfuehren
-
-Gibt die minimal benoetigte Anzahl an Registern aus:
-
-```bash
-./gradlew run --args="-liveness MeinProgramm.pas"
-```
-
-### Konstantenpropagation ausfuehren
-
-Gibt den Zustand der Konstanten an jeder Zeile aus:
-
-```bash
-./gradlew run --args="-constants MeinProgramm.pas"
-```
-
-### Debug-Modus
-
-```bash
-./gradlew run --args="-debug -compile MeinProgramm.pas"
-```
-
-## Beispielprogramme
-
-### Hello World
-
-```pascal
-program Test;
-begin
-  writeln(42)
-end.
-```
-
-### Fibonacci (Rekursion)
+### Beispiel
 
 ```pascal
 program Fibonacci;
@@ -91,40 +58,74 @@ begin
 end.
 ```
 
-### Funktionen und Prozeduren
-
-```pascal
-program FuncTest;
-
-function Add(a, b: integer): integer;
-begin
-  Add := a + b
-end;
-
-procedure SetAndPrint(val: integer);
-begin
-  writeln(val)
-end;
-
-begin
-  writeln(Add(3, 4));
-  SetAndPrint(99)
-end.
+```bash
+./gradlew run --args="-compile Fibonacci.pas"
+java -cp output/classes Fibonacci
+# Ausgabe: 55
 ```
 
-## Unterstuetzte Pascal-Syntax
+## Technologie-Stack
 
-| Kategorie | Elemente |
+| Komponente | Technologie |
 |---|---|
-| **Datentypen** | `integer`, `double`, `string`, `boolean` |
-| **Arithmetik** | `+`, `-`, `*`, `/`, `mod` |
-| **Vergleich** | `=`, `<>`, `<`, `>`, `<=`, `>=` |
-| **Logik** | `and`, `or`, `not` |
-| **Zuweisung** | `:=` |
-| **Kontrollfluss** | `if/then/else`, `while/do` |
-| **Bloecke** | `begin/end` |
-| **Ausgabe** | `writeln(ausdruck)` |
-| **Kommentare** | `// Zeile`, `(* Block *)`, `{ Block }` |
+| Sprache | Java |
+| Build-System | Gradle (Kotlin DSL) |
+| Parser-Generator | ANTLR 4.13.2 |
+| Assembler | Jasmin (mitgeliefert) |
+| Test-Framework | JUnit 5 |
+| Zielplattform | JVM-Bytecode |
+
+---
+
+## Setup & Verwendung
+
+### Voraussetzungen
+
+- **Java JDK 8** oder hoeher
+- Kein weiteres Setup noetig — Gradle Wrapper und Jasmin-Assembler sind im Repository enthalten
+
+### Projekt bauen
+
+```bash
+# Linux / macOS
+./gradlew build
+
+# Windows
+gradlew.bat build
+```
+
+### Pascal-Programm kompilieren und ausfuehren
+
+```bash
+# Kompilieren (erzeugt .j und .class Dateien im output/ Verzeichnis)
+./gradlew run --args="-compile MeinProgramm.pas"
+
+# Erzeugten Bytecode ausfuehren
+java -cp output/classes MeinProgramm
+```
+
+### Analysen ausfuehren
+
+```bash
+# Liveness-Analyse: Minimale Registeranzahl bestimmen
+./gradlew run --args="-liveness MeinProgramm.pas"
+
+# Konstantenpropagation: Konstantenzustand pro Zeile ausgeben
+./gradlew run --args="-constants MeinProgramm.pas"
+
+# Debug-Modus: Ausfuehrliche Ausgabe waehrend der Kompilierung
+./gradlew run --args="-debug -compile MeinProgramm.pas"
+```
+
+### Tests ausfuehren
+
+```bash
+# Alle Tests
+./gradlew test
+
+# Einzelne Testklasse
+./gradlew test --tests "com.wiegand.luca.ArithmeticTest"
+```
 
 ## Projektstruktur
 
@@ -135,17 +136,17 @@ src/
 │   │   └── Pascal.g4                 # ANTLR-Grammatik
 │   └── java/com/wiegand/luca/
 │       ├── StupsCompiler.java        # Haupteinstiegspunkt (CLI)
-│       ├── TypeCheckVisitor.java     # Semantische Analyse
+│       ├── TypeCheckVisitor.java     # Semantische Analyse & Typueberpruefung
 │       ├── CodeGenVisitor.java       # Codeerzeugung (AST -> Jasmin)
-│       ├── SymbolTable.java          # Symboltabelle
-│       ├── JasminEmitter.java        # Jasmin-Ausgabe-Hilfsfunktionen
+│       ├── SymbolTable.java          # Symboltabelle mit Scope-Verwaltung
+│       ├── JasminEmitter.java        # Jasmin-Instruktions-Ausgabe
 │       ├── LocalVarTable.java        # JVM-Variablen-Slot-Verwaltung
 │       ├── ConstantPropagationAnalyzer.java
 │       └── cfg/                      # Kontrollflussgraph-Analyse
-│           ├── Instruction.java
-│           ├── BasicBlock.java
+│           ├── Instruction.java      # IR-Instruktionen
+│           ├── BasicBlock.java       # CFG-Grundbloecke
 │           ├── ControlFlowGraph.java
-│           └── LivenessAnalyzer.java
+│           └── LivenessAnalyzer.java # Liveness-Analyse & Registerallokation
 └── test/
     └── java/com/wiegand/luca/       # JUnit-5-Tests
 
@@ -156,54 +157,3 @@ output/
 ├── jasmin/                           # Erzeugte .j Dateien
 └── classes/                          # Erzeugte .class Dateien
 ```
-
-## Kompilierungs-Pipeline
-
-```
-Pascal-Quellcode (.pas)
-        │
-        ▼
-   ANTLR 4 Lexer/Parser (Pascal.g4)
-        │
-        ▼
-   Parse Tree (AST)
-        │
-        ▼
-   TypeCheckVisitor (Semantische Analyse)
-        │
-        ▼
-   CodeGenVisitor (Codeerzeugung)
-        │
-        ▼
-   Jasmin-Assembler (.j)
-        │
-        ▼
-   jasmin.jar (Assemblierung)
-        │
-        ▼
-   JVM-Bytecode (.class)
-```
-
-## Tests ausfuehren
-
-```bash
-# Alle Tests
-./gradlew test
-
-# Einzelne Testklasse
-./gradlew test --tests "com.wiegand.luca.ArithmeticTest"
-
-# Ausfuehrliche Ausgabe
-./gradlew test --info
-```
-
-## Technologie-Stack
-
-| Komponente | Technologie |
-|---|---|
-| Sprache | Java (JDK 8+) |
-| Build-System | Gradle (Kotlin DSL) |
-| Parser-Generator | ANTLR 4.13.2 |
-| Assembler | Jasmin (mitgeliefert) |
-| Test-Framework | JUnit 5 |
-| Zielplattform | JVM-Bytecode |
